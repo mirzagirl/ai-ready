@@ -1,0 +1,16 @@
+{
+  "name": "typescript-deep-learning-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "learn": "node scripts/run.mjs",
+    "watch": "node scripts/run.mjs --watch",
+    "check": "tsc --noEmit",
+    "list": "node scripts/run.mjs --list"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  }
+}

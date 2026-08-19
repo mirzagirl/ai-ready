@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Type-check and run current TypeScript file",
+      "type": "shell",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/run.mjs", "${file}"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Type-check project",
+      "type": "npm",
+      "script": "check",
+      "problemMatcher": ["$tsc"]
+    }
+  ]
+}
