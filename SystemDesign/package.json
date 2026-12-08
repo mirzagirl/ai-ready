@@ -1,0 +1,9 @@
+{
+  "name": "async-defer-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive practice page for normal, async, and defer scripts.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

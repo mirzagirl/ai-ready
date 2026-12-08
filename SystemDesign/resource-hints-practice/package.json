@@ -1,0 +1,9 @@
+{
+  "name": "resource-hints-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Practice preload, prefetch, preconnect, dns-prefetch, modulepreload and prerender.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

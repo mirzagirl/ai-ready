@@ -1,0 +1,9 @@
+{
+  "name": "lazy-loading-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Practice loading=eager/lazy and fetchpriority=high/low.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

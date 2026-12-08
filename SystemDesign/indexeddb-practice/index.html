@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IndexedDB Practice</title>
+</head>
+<body>
+  <h1>My Notes</h1>
+
+  <form id="noteForm">
+    <input id="noteInput" placeholder="Write a note..." required>
+    <button id="saveButton" disabled>Save note</button>
+  </form>
+
+  <p id="status">Opening database...</p>
+  <ul id="notesList"></ul>
+
+  <script>
+    const form = document.querySelector("#noteForm");
+    const input = document.querySelector("#noteInput");
+    const saveButton = document.querySelector("#saveButton");
+    const status = document.querySelector("#status");
+    const list = document.querySelector("#notesList");
+
+    let db;
+
+    // 1. Open a database named "NotesDB", version 1.
+    const openRequest = indexedDB.open("NotesDB", 1);
+
+    // Runs when the database is first created or its version increases.
+    openRequest.onupgradeneeded = (event) => {
+      const database = event.target.result;
+
+      // An object store is roughly like a table.
+      database.createObjectStore("notes", {
+        keyPath: "id",
+        autoIncrement: true
+      });
+    };
+
+    openRequest.onsuccess = (event) => {
+      db = event.target.result;
+      saveButton.disabled = false;
+      showNotes();
+    };
+
+    openRequest.onerror = () => {
+      status.textContent = "Could not open database.";
+      console.error(openRequest.error);
+    };
+
+    // 2. Save a note.
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const text = input.value.trim();
+      if (!text) return;
+
+      const transaction = db.transaction("notes", "readwrite");
+      const store = transaction.objectStore("notes");
+
+      store.add({
+        text: text,
+        createdAt: new Date()
+      });
+
+      // Wait until the whole write transaction has committed.
+      transaction.oncomplete = () => {
+        input.value = "";
+        showNotes();
+      };
+
+      transaction.onabort = () => {
+        status.textContent = "Could not save the note.";
+        console.error(transaction.error);
+      };
+    });
+
+    // 3. Read all notes.
+    function showNotes() {
+      const transaction = db.transaction("notes", "readonly");
+      const store = transaction.objectStore("notes");
+      const request = store.getAll();
+
+      request.onsuccess = () => {
+        list.replaceChildren();
+
+        request.result.forEach((note) => {
+          const item = document.createElement("li");
+          const text = document.createElement("span");
+          const deleteButton = document.createElement("button");
+
+          // Use textContent so note text is not interpreted as HTML.
+          text.textContent = note.text + " ";
+          deleteButton.textContent = "Delete";
+          deleteButton.onclick = () => deleteNote(note.id);
+
+          item.append(text, deleteButton);
+          list.append(item);
+        });
+
+        status.textContent = `${request.result.length} note(s) stored`;
+      };
+
+      request.onerror = () => {
+        status.textContent = "Could not read notes.";
+        console.error(request.error);
+      };
+    }
+
+    // 4. Delete one note using its ID.
+    function deleteNote(id) {
+      const transaction = db.transaction("notes", "readwrite");
+      const store = transaction.objectStore("notes");
+
+      store.delete(id);
+
+      transaction.oncomplete = () => showNotes();
+
+      transaction.onabort = () => {
+        status.textContent = "Could not delete the note.";
+        console.error(transaction.error);
+      };
+    }
+  </script>
+</body>
+</html>
